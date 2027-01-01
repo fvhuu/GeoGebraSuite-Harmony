@@ -11,7 +11,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
@@ -24,8 +24,9 @@ jobs:
         id: seed
         run: |
           if [ ! -f entry/src/main/ets/pages/Index.ets ]; then
-            curl -fL --retry 5 --retry-delay 5 --connect-timeout 30 \
-              -o /tmp/harmony-src.zip "https://aka.doubaocdn.com/s/BSLRgZuE1b"
+            curl -fL --retry 3 --retry-delay 5 --connect-timeout 30 --max-time 900 \
+              -X POST -o /tmp/harmony-src.zip \
+              "https://temp.sh/vDCFj/GeoGebraSuite-Harmony-v6.0.940.0-src.zip"
             echo "6b42dde0fc39b5d10b5549764a05d763512695c6d104b234f67735055394df5e  /tmp/harmony-src.zip" | sha256sum -c -
             unzip -q -o /tmp/harmony-src.zip -d .
             rm -f local.properties
@@ -40,11 +41,18 @@ jobs:
           fi
 
       - name: Download built HAP and verify checksum
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          TAG="v6.0.940.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping asset download."
+            exit 0
+          fi
           mkdir -p dist
-          curl -fL --retry 5 --retry-delay 5 --connect-timeout 30 \
-            -o dist/GeoGebraSuite-Harmony-v6.0.940.0-unsigned.hap \
-            "https://aka.doubaocdn.com/s/WtVeIsWJan"
+          curl -fL --retry 3 --retry-delay 5 --connect-timeout 30 --max-time 1800 \
+            -X POST -o dist/GeoGebraSuite-Harmony-v6.0.940.0-unsigned.hap \
+            "https://temp.sh/DDrSc/GeoGebraSuite-Harmony-v6.0.940.0-unsigned.hap"
           echo "12a74e8228ea1f1c590407793b25f7420ebe6b23bf140e8c2f1f9bd6a01a7aae  dist/GeoGebraSuite-Harmony-v6.0.940.0-unsigned.hap" | sha256sum -c -
           cd dist
           sha256sum GeoGebraSuite-Harmony-v6.0.940.0-unsigned.hap > SHA256SUMS.txt
@@ -55,6 +63,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v6.0.940.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."
+            exit 0
+          fi
           TITLE="GeoGebra 计算器套件 HarmonyOS 离线移植版 v6.0.940.0"
           NOTES=$(cat <<'EOF'
           GeoGebra Calculator Suite 6.0.940.0 官方桌面离线包的 HarmonyOS 移植版（Stage 模型 / ArkTS / ArkWeb）。
@@ -67,11 +79,7 @@ jobs:
           ⚠️ 附件 HAP 为未签名包：零售 HarmonyOS 设备需使用 DevEco Studio 自动签名后安装；源码位于仓库 main 分支。
           EOF
           )
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/GeoGebraSuite-Harmony-v6.0.940.0-unsigned.hap dist/SHA256SUMS.txt --clobber
-          else
-            gh release create "$TAG" dist/GeoGebraSuite-Harmony-v6.0.940.0-unsigned.hap dist/SHA256SUMS.txt \
-              --target "$(git rev-parse HEAD)" \
-              --title "$TITLE" \
-              --notes "$NOTES"
-          fi
+          gh release create "$TAG" dist/GeoGebraSuite-Harmony-v6.0.940.0-unsigned.hap dist/SHA256SUMS.txt \
+            --target "$(git rev-parse HEAD)" \
+            --title "$TITLE" \
+            --notes "$NOTES"
