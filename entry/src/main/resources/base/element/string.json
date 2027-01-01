@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "GeoGebra 计算器套件离线移植版（HarmonyOS）"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "GeoGebra 计算器套件离线版"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "GeoGebra 计算器套件"
+    }
+  ]
+}

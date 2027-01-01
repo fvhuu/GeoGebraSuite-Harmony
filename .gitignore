@@ -1,0 +1,22 @@
+# 本机环境与构建产物
+local.properties
+.hvigor/
+oh_modules/
+build/
+entry/build/
+entry/.preview/
+entry/.cxx/
+.idea/
+.DS_Store
+
+# 签名材料（请勿提交真实证书）
+*.p12
+*.cer
+*.p7b
+*.jks
+*.keystore
+signing/
+
+# Python
+__pycache__/
+*.pyc

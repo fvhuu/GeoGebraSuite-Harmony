@@ -1,0 +1,58 @@
+import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { window } from '@kit.ArkUI';
+
+const DOMAIN = 0x0000;
+const TAG = 'GeoGebraSuite';
+
+export default class EntryAbility extends UIAbility {
+  onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    try {
+      this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
+    } catch (err) {
+      hilog.error(DOMAIN, TAG, 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
+    }
+    hilog.info(DOMAIN, TAG, 'Ability onCreate');
+  }
+
+  onDestroy(): void {
+    hilog.info(DOMAIN, TAG, 'Ability onDestroy');
+  }
+
+  onWindowStageCreate(windowStage: window.WindowStage): void {
+    hilog.info(DOMAIN, TAG, 'Ability onWindowStageCreate');
+
+    windowStage.loadContent('pages/Index', (err) => {
+      if (err.code) {
+        hilog.error(DOMAIN, TAG, 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
+        return;
+      }
+      hilog.info(DOMAIN, TAG, 'Succeeded in loading the content.');
+      try {
+        const mainWindow: window.Window = windowStage.getMainWindowSync();
+        mainWindow.setWindowSystemBarProperties({
+          statusBarColor: '#FFFFFF',
+          statusBarContentColor: '#1F1F27',
+          navigationBarColor: '#FFFFFF',
+          navigationBarContentColor: '#1F1F27'
+        }).catch((e: Error) => {
+          hilog.warn(DOMAIN, TAG, 'setWindowSystemBarProperties failed: %{public}s', JSON.stringify(e));
+        });
+      } catch (e) {
+        hilog.warn(DOMAIN, TAG, 'getMainWindowSync failed: %{public}s', JSON.stringify(e));
+      }
+    });
+  }
+
+  onWindowStageDestroy(): void {
+    hilog.info(DOMAIN, TAG, 'Ability onWindowStageDestroy');
+  }
+
+  onForeground(): void {
+    hilog.info(DOMAIN, TAG, 'Ability onForeground');
+  }
+
+  onBackground(): void {
+    hilog.info(DOMAIN, TAG, 'Ability onBackground');
+  }
+}

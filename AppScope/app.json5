@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "com.geogebra.suite.offline",
+    "vendor": "GeoGebraSuite Offline",
+    "versionCode": 6000940,
+    "versionName": "6.0.940.0",
+    "icon": "$media:layered_image",
+    "label": "$string:app_name"
+  }
+}
